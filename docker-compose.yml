@@ -1,0 +1,76 @@
+version: '3.8'
+services:
+  postgres:
+    image: postgres@sha256:3156e13d976072c9083fe4c56455b8515dcf6fee23fd770e6ba4a3c6b8837337
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: agroflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mysql:
+    image: mysql@sha256:9a084cc73e7186283c564875e08d8af2c0e5c925333ad0a713f02fb1d826f78a
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: agroflow
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  rabbitmq:
+    image: rabbitmq@sha256:5c80b130f2b243a819b0f30dd25edd2a3360ebe91653b659dc7c4c14381a0dcc
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+
+  central-service:
+    build: ./central-service
+    ports:
+      - "3000:3000"
+    environment:
+      - PG_HOST=postgres
+      - PG_USER=postgres
+      - PG_PASSWORD=postgres
+      - PG_DB=agroflow
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq
+    depends_on:
+      - postgres
+      - rabbitmq
+
+  inventory-service:
+    build: ./inventory-service
+    ports:
+      - "3001:3001"
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=password
+      - MYSQL_DB=agroflow_inventory
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq
+    depends_on:
+      - mysql
+      - rabbitmq
+
+  billing-service:
+    build: ./billing-service
+    ports:
+      - "3002:3002"
+    environment:
+      - MYSQL_HOST=mysql
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=password
+      - MYSQL_DB=agroflow_billing
+      - RABBITMQ_URL=amqp://admin:admin@rabbitmq
+    depends_on:
+      - mysql
+      - rabbitmq
+
+volumes:
+  postgres_data:
+  mysql_data: 

@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: agroflow-config
+  namespace: agroflow
+data:
+  # Central Service Config
+  CENTRAL_PORT: "3000"
+  PG_HOST: "postgres-service"
+  PG_USER: "postgres"
+  PG_DB: "agroflow"
+  
+  # Inventory Service Config
+  INVENTORY_PORT: "3001"
+  MYSQL_HOST: "mysql-service"
+  MYSQL_USER: "root"
+  MYSQL_DB_INVENTORY: "agroflow_inventory"
+  
+  # Billing Service Config
+  BILLING_PORT: "3002"
+  MYSQL_DB_BILLING: "agroflow_billing"
+  
+  # RabbitMQ Config
+  RABBITMQ_URL: "amqp://admin:admin@rabbitmq-service:5672"
+  
+  # Service URLs
+  CENTRAL_SERVICE_URL: "http://central-service:3000" 
